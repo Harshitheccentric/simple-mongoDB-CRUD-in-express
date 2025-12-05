@@ -6,6 +6,7 @@ const app = express()
 const PORT = 3000
 
 app.use(express.json())
+app.use(express.urlencoded({extended: false}))
 
 mongoose.connect("mongodb+srv://admin-fate:df05%40backend-db@backend-db.hxmgvcz.mongodb.net/NodeAPI?appName=backend-db").then(() => {
     console.log("Database connection established")
@@ -62,6 +63,21 @@ app.put("/api/product/:id", async (req, res) => {
         }
         const updatedProduct = await productModel.findById(id)
         res.status(200).json(updatedProduct)
+    } catch (error) {
+        console.error(error)
+        res.status(500).send(error.message)
+    }
+})
+
+
+app.delete("/api/product/:id", async (req, res) => {
+    const { id } = req.params
+    try {
+        const product = await productModel.findByIdAndDelete(id) 
+        if (!product) {
+            return res.status(500).send("SOMETHING WENT WRONG WHILE DELETING")
+        }
+        res.status(200).json({message: `Deleted successfully:\n ${product}`})
     } catch (error) {
         console.error(error)
         res.status(500).send(error.message)

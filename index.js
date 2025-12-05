@@ -1,4 +1,4 @@
-import express from "express"
+import express, { urlencoded } from "express"
 import mongoose from "mongoose"
 import productModel from "./models/product.model.js"
 
@@ -39,5 +39,31 @@ app.get("/api/products", async (req, res) => {
     } catch (error) {
         console.log(error)
         res.status(500).json(error.message)
+    }
+})
+
+app.get("/api/product/:id", async (req, res) => {
+    const { id } = req.params
+    try {
+        const product = await productModel.findById(id)
+        res.status(200).json(product)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json(error.message)
+    }
+})
+
+app.put("/api/product/:id", async (req, res) => {
+    const { id } = req.params
+    try {
+        const product = await productModel.findByIdAndUpdate(id, req.body)
+        if (!product) {
+            return res.status(500).send("SOMETHING WENT WRONG WHILE UPDATING")
+        }
+        const updatedProduct = await productModel.findById(id)
+        res.status(200).json(updatedProduct)
+    } catch (error) {
+        console.error(error)
+        res.status(500).send(error.message)
     }
 })
